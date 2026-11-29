@@ -1,4 +1,6 @@
-"""Oracle 추출 CSV 전처리 시연용 재작성. 발표 모델 v3 원본이 아님."""
+"""Oracle 추출 CSV 전처리 시연용 재작성.
+수정된 학습 CSV의 계산 방식 재현; 학습 원본 CSV는 덮어쓰지 않는다.
+"""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -15,10 +17,6 @@ def preprocess(df):
     for col in ("scheduled_datetime", "prediction_time", "observation_time"):
         df[col] = pd.to_datetime(df[col], errors="coerce")
     df = df.dropna(subset=["scheduled_datetime"]).sort_values("scheduled_datetime").copy()
-    # 결과 라벨/기상 품질 필터보다 먼저 전체 제공 스케줄 기준으로 혼잡도를 계산한다.
-    times = df["scheduled_datetime"].to_numpy(dtype="datetime64[ns]")
-    half = np.timedelta64(30, "m")
-    df["departure_count_60m"] = np.searchsorted(times, times + half, side="right") - np.searchsorted(times, times - half, side="left")
     df["delay_target"] = pd.to_numeric(df["delay_code"], errors="coerce")
     df = df[df["delay_target"].isin([0, 1])].copy()
     df["delay_target"] = df["delay_target"].astype(int)
@@ -28,8 +26,14 @@ def preprocess(df):
     for c in FEATURES + ["regular_type"]:
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df = df.dropna(subset=FEATURES + ["regular_type", "airline_code"]).copy()
+
+    # 기존 수정 학습 CSV는 필터링 이후의 과거 운항 레코드를 사용했다.
+    # 실제 운영에서는 예측 시점에 알 수 있는 전체 스케줄로 별도 정의해야 한다.
+    times = df["scheduled_datetime"].to_numpy(dtype="datetime64[ns]")
+    half = np.timedelta64(30, "m")
+    df["departure_count_60m"] = np.searchsorted(times, times + half, side="right") - np.searchsorted(times, times - half, side="left")
     df["hour"] = df["scheduled_datetime"].dt.hour
-    df["weekday"] = df["scheduled_datetime"].dt.weekday
+    df["weekday"] = df["scheduled_datetime"].dt.day_of_week
     df["is_weekend"] = (df["weekday"] >= 5).astype(int)
     df["month"] = df["scheduled_datetime"].dt.month
     radians = np.deg2rad(df["wind_direction"] % 360)

@@ -1,4 +1,4 @@
-# Local secrets and data
+# Local secrets, data and model files (public repository)
 .env
 .env.*
 !.env.example
@@ -9,9 +9,11 @@
 *.log
 *.dbf
 *.zip
+03_modeling/02_modeling_original.ipynb
 **/airport_project_data/
 **/output/
 .venv/
+.venv*/
 venv/
 __pycache__/
 *.py[cod]

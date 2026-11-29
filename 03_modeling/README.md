@@ -1,15 +1,26 @@
-# 03 분석 및 모델링 (팀원 원본 수령 대기)
+# 모델 담당 — 2단계 모델 비교·최적화·저장 (3분)
 
-이 단계의 실제 분석·모델링 코드는 아직 받지 않았습니다. 임의로 재현 결과를 만들지 않습니다.
+**01_modeling.py**: 팀원이 보내준 최신 2단계(1).ipynb의 학습 코드를 Python 파일로 옮겼다. 데이터 경로를 파일 기준으로 지정하고, 재학습 시 원래 pkl이 덮어써지지 않도록 출력 파일명을 변경했다. 원본 ipynb는 별도 전달 ZIP에 있다.
 
-팀원에게 받아 추가할 파일:
-- EDA 코드 및 그래프 생성 코드
-- 실제 모델에 사용한 최종 데이터 버전(발표 기준 33,964행; 예: flight_preprocessed_final_v3.csv)
-- Random Forest / XGBoost / LightGBM 비교 코드
-- 시간순 데이터 분할·GridSearchCV·클래스 가중치·임계값 최적화 코드
-- 모델 저장/불러오기 코드, best_flight_delay_model.pkl (로컬 공유)
-- 실제 패키지 버전과 모델 입력 컬럼 및 인코딩 방식, 최종 threshold
+발표 순서:
+1. flight_preprocessed_final.csv: 운항 + 기상 34,760건.
+2. 입력변수 15개, 항공사 LabelEncoder, 시간순 80:20 분할(27,808 / 6,952).
+3. RandomForest / XGBoost / LightGBM 비교. F1 기준 XGBoost 선정 (AUC는 LightGBM이 가장 높음).
+4. scale_pos_weight 및 TimeSeriesSplit(3), GridSearchCV(8조합), 최적값 learning_rate=0.1, max_depth=4, n_estimators=100.
+5. 임계값 0.55 고정, 평가 결과 및 pickle 저장 코드 설명.
+6. 실제 저장된 best_flight_delay_model.pkl 파일 표시. 발표 중 재학습 불필요.
 
-데이터와 pkl은 로컬 공유하고 코드만 GitHub에 추가합니다. pickle 파일은 직렬화된 파일이며 암호화된 파일이 아닙니다. 신뢰할 수 있는 팀원 파일만 로드하세요.
+## 팀원 노트북에 저장된 결과 (재실행 검증 전)
 
-발표 수치: 지연 Recall 0.44, F1 0.35, Accuracy 0.76. 해당 수치는 발표 자료에 기록된 결과이며 여기의 시연용 전처리 데이터로 재현되었다는 뜻은 아닙니다.
+| Model | Accuracy | F1 | AUC |
+|---|---:|---:|---:|
+| RandomForest | 0.864643 | 0.012592 | 0.540593 |
+| XGBoost | 0.837745 | 0.056856 | 0.581825 |
+| LightGBM | 0.859033 | 0.044834 | 0.613012 |
+
+튜닝 및 임계값 0.55 적용 후 테스트 6952건(정상 6016/지연 936): accuracy 0.62, 지연 precision 0.18, recall 0.50, F1 0.26 (노트북 출력 반올림).
+모델은 직전 개선 pkl과 동일한 SHA-256: 645127e0869388c3d254aa9702bc938b6bacdb826231dd2bbdabaf621ccac77a.
+입력 CSV 후보 SHA-256: a4359f4aeee47cbe79856a940dbe356a8bd969d091121e454ccab86b2ce4d3c5 (실제 모델 예측 재현은 아직 확인 전).
+
+Python 3.13.18, pandas 2.2.3, numpy 2.4.6, sklearn 1.6.1, xgboost 3.4.1, lightgbm 4.6.0 (팀원 보고). 별도 환경에 설치 가능한지 확인 필요.
+주의: 원본 코드는 전체 데이터에 인코더 fit, 테스트 성능으로 모델 비교, 임계값 0.55 고정이다. 독립 검증에 의한 임계값 최적화라고 설명하지 않는다. 3단계는 학습 방식/순서를 재현하고 저장 모델을 사용한다.

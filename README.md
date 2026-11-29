@@ -1,46 +1,30 @@
-# 인천공항 국제선 출발 지연 예측
+# 인천공항 국제선 여객 출발 지연 예측
 
-Oracle 관계형 DB 설계 → Python 데이터 추출/전처리 → 분석·모델링 과정을 시연하기 위한 저장소입니다.
+## 발표 순서 (15분, PPT 없이 코드와 실제 DB 시연)
 
-## 폴더 구성 (실행 순서)
+| 담당 | 폴더 | 시간 |
+|---|---|---:|
+| 팀원 A: 1단계 DB 설계·적재 | [01_database](01_database/) | 4분 |
+| 팀원 B: 2단계 DB 접속·전처리 | [02_preprocessing](02_preprocessing/) | 3분 |
+| 모델 담당: 2단계 모델 비교·최적화·저장 | [03_modeling](03_modeling/) | 3분 |
+| 모델 담당 중심, 전원 숙지: 3단계 예측·저장 | [04_final_demo](04_final_demo/) | 4분 |
+| 여유 | | 1분 |
 
-| 단계 | 폴더 | 내용 |
-|---|---|---|
-| 1 | [01_database](01_database/) | SQL Developer로 테이블 생성, 샘플 데이터 입력, JOIN 확인; 데이터 적재 및 수집 |
-| 2 | [02_preprocessing](02_preprocessing/) | Oracle 접속, DataFrame 추출, 전처리 |
-| 3 | [03_modeling](03_modeling/) | 팀원의 EDA, 모델 비교·최적화·저장 코드 및 모델 파일 추가 예정 |
+각 폴더 README를 발표 순서대로 읽는다. 1·2단계는 코드 및 저장 데이터 설명, 3단계는 저장 모델 로딩부터 결과 INSERT/COMMIT까지 실제 실행하는 것이 목표다. 3단계 실행 코드는 아직 구현·검증 전이다.
 
-## 발표 전 준비 (Windows)
+## 발표 당일: 기존 Codespaces 브라우저 접속
 
-1. Oracle Database와 SQL Developer 설치/실행. 팀원 PC의 기존 DB를 사용할 경우 새로 생성할 필요 없음.
-2. SQL Developer에서 실제 Oracle 호스트/포트/서비스명으로 접속. 기존 XE의 SID와 Docker Free의 서비스명은 다를 수 있음.
-3. 저장소 복제 및 Python 환경 준비:
+1. GitHub 로그인 → https://github.com/codespaces → 기존 upgraded trout를 브라우저로 연다. 새 Codespace 생성, Delete, Rebuild는 하지 않는다.
+2. 터미널에서 `docker ps -a`. oracle-free-lite가 멈춰 있으면 `docker start oracle-free-lite` 후 healthy 확인.
+3. `cd /workspaces/DB-project` → `source .venv/bin/activate` → `python 02_preprocessing/01_connect.py`. 비밀번호는 입력 프롬프트 또는 환경변수로만 전달한다.
+4. SQL Developer 왼쪽 AIRPORT 접속 → 테이블 6개 및 SELECT 결과 확인.
+5. 모델 시연용 Python 3.13 별도 환경 및 requirements-modeling.txt는 버전 확인/설치/로드 테스트가 필요하다. 기존 DB용 .venv는 변경하지 않는다.
 
-```powershell
-git clone https://github.com/rty7683-rgb/DB-project.git
-cd DB-project
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+## 자료 및 안전
 
-4. 실제 접속 정보를 현재 PowerShell에 설정(비밀번호는 실행 시 입력):
-
-```powershell
-$env:ORACLE_USER = "AIRPORT"
-$env:ORACLE_DSN = "localhost:1521/FREEPDB1"
-```
-
-5. 각 폴더 README에 따라 시연. 기존 데이터가 있는 DB에는 DROP/샘플 INSERT를 실행하지 말 것.
-
-## 데이터 및 코드 버전 주의
-
-- 공개 저장소에 DB 비밀번호, API 인증키, 대용량 CSV, pkl, 실제 로그를 올리지 않습니다.
-- 원본 SQL은 1단계 예시 데이터(테이블별 4건)용입니다. 샘플 예측값은 실제 모델 평가 결과가 아닙니다.
-- 기존 Python 수집 코드 3개와 초기 CSV 기반 전처리 원본을 보존했습니다(인증키 제거 및 잘못된 설명 정정).
-- 당시 PyCharm에서 실행한 01~05번 최종 코드 원문은 아직 미확보 상태입니다. `demo_` 파일은 확보한 데이터 구조를 기반으로 새로 작성한 시연 보조 코드이며, 원본과 동일하다고 주장하지 않습니다.
-- 확보한 Oracle 추출본은 34,776행(2026-09-20~10-28), 정상/지연 34,760행입니다. 발표의 EDA/모델링 데이터는 33,964행(2026-09-20~10-27)으로 별도 스냅샷입니다. 실제 모델 담당자의 v3 데이터와 코드를 받기 전까지 동일한 평가 수치를 보장하지 않습니다.
-- 혼잡도 수정 이전의 CSV는 사용하지 않습니다. 시연용 전처리에서는 예정 출발시간 ±30분을 정확히 다시 계산합니다.
-
-## 시연 요약
-
-SQL Developer에서 테이블/PK/FK 확인 → SQL JOIN 확인 → Python으로 접속 및 DataFrame 조회 → CSV 전처리 → 팀원 모델링 및 저장. 실제 데이터 적재는 시연 전에 완료해두고, 현장에서는 샘플 조회와 전처리 실행을 보여주는 것을 권장합니다.
+- 기존 DB와 원본 CSV는 Codespaces에 보존한다. 공개 GitHub에는 비밀번호, API 키, CSV, pkl을 올리지 않는다. 모델 담당자의 원본 노트북은 별도 로컬 전달 자료에 포함한다.
+- 모델 입력 CSV: 03_modeling/flight_preprocessed_final.csv (수정된 혼잡도 데이터 34,760행). 모델: 03_modeling/best_flight_delay_model.pkl. 원본 노트북: 03_modeling/02_modeling_original.ipynb.
+- 1단계 샘플 INSERT 및 DROP이 포함된 원본 SQL과 초기 전처리 코드는 backup-before-final-demo 브랜치에 보존했다. 실제 DB에서 실행하지 않는다.
+- 복구·DB 추출·전처리 Python은 기존 자료를 기반으로 재작성한 시연용 코드다. 원래 PyCharm 최종 코드 원문과 동일하다고 설명하지 않는다.
+- 2026-09-20~10-28 Oracle JOIN 추출 34,776행, 최종 전처리 34,760행. 기상정보 포함 수정 모델의 사용 허용 여부는 교수님 확인 필요.
+- 학습 CSV의 혼잡도는 필터링된 과거 데이터 기준 예정 출발시간 ±30분의 레코드 수(자기 자신 포함)이다. 실제 실시간 혼잡도와 같다고 단정하지 않는다.

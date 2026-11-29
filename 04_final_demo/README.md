@@ -1,32 +1,36 @@
-# 3단계 실제 시연 (모델 담당 중심)
+# ④ 저장 모델 실제 예측 및 DB 저장 — 4분
 
-**발표 전 1회 준비 (기존 DB/모델/CSV 유지):**
+[← 발표 시작](../00_START.md)
 
-```bash
-cd /workspaces/DB-project
-.venv-model/bin/python 04_final_demo/01_prepare_test_data.py
-```
-
-학습 CSV 34,760건을 원본 코드와 동일하게 시간순 정렬·80:20 분할하고, LabelEncoder를 전체 CSV에 동일하게 fit한다. Test 6,952건(정상 6,016/지연 936)을 기존 FLIGHT와 대조한 뒤 TEST_DATA 테이블에 저장한다. 항공사 원래 코드와 인코딩된 수치, 15개 모델 피처, 실제 라벨, 출처 해시를 보존한다. 기존 6개 테이블은 변경하지 않는다. 동일 데이터 재실행은 건너뛴다. 이는 과거 테스트 데이터 재현용이며 실시간 운항 예측이 아니다.
-
-**리허설 (20건 INSERT 후 ROLLBACK, 기존 결과 유지):**
-
-```bash
-.venv-model/bin/python 04_final_demo/02_predict_and_save.py --limit 20 --rollback
-```
+| 시간 | 클릭하여 열기 | 설명할 내용 |
+|---|---|---|
+| 0:00~0:40 | [01_prepare_test_data.py](01_prepare_test_data.py) | 학습 당시와 같은 테스트 6,952건과 인코딩을 보존한 TEST_DATA를 사전 적재했다. |
+| 0:40~1:35 | [02_predict_and_save.py](02_predict_and_save.py) | pickle.load, SQL_TEST, fetchone(), predict_proba, SQL_INSERT, commit. |
+| 1:35~2:30 | 터미널 → 아래 본 시연 명령 | 실제 6,952건 예측 및 INSERT/COMMIT. |
+| 2:30~4:00 | [03_verify_results.sql](03_verify_results.sql) → SQL Developer | 마지막 전체 실행 6,952건, 최신 상세 행, 예측·실제 라벨 확인. |
 
 **발표 본 시연 (실제 저장):**
-
 ```bash
 .venv-model/bin/python 04_final_demo/02_predict_and_save.py
 ```
 
-1. 기존 pkl 로딩 (재학습 없음)
-2. TEST_DATA에서 fetchone()으로 한 건씩 조회
-3. 15개 피처 DataFrame을 모델에 적용, 지연확률과 예측 라벨을 변수에 저장 (0.55 기준)
-4. 기존 MODEL_RESULT에 INSERT, 전건 처리 후 COMMIT
-5. SQL Developer에서 03_verify_results.sql 문장별 실행. 콘솔에 출력된 result_id 시작/끝 범위를 조회하면 이번 실행 결과만 확인 가능.
+### 설명 예시
 
-기본값은 전체 6,952건 처리. --limit N은 일부 건수 연습용이며, --rollback을 빼면 실제 저장된다. 리허설에서 전체 처리 시간을 측정하고 발표 시간에 맞춰 실행한다. 재실행마다 기존 결과를 보존하고 새 result_id를 부여하므로 전체 테이블 COUNT는 누적될 수 있다.
+“먼저 기존에 저장된 XGBoost 모델을 불러옵니다. TEST_DATA 테이블에서 fetchone으로 한 항공편씩 읽고, 실제 라벨을 제외한 15개 변수만 모델에 입력합니다. predict_proba로 지연 확률을 구하고 0.55 이상이면 DELAY, 미만이면 ONTIME으로 분류합니다. 원래 설계한 MODEL_RESULT에 INSERT한 뒤 모두 처리되면 COMMIT합니다. SQL Developer에서 방금 저장된 결과를 확인하겠습니다.”
 
-기대 성능(전체): Accuracy 0.62 / 지연 Precision 0.18 / Recall 0.50 / F1 0.26 / ROC-AUC 0.60134 (기존 Codespaces 출력). 새 DB 실행은 아직 검증 전. 모델 해시와 학습 CSV를 유지한다. 
+**찾을 코드**: Ctrl+F → `pickle.load`, `reader.fetchone()`, `model.predict_proba`, `writer.execute(SQL_INSERT`, `con.commit()`.
+
+첫 전체 실행 검증: 6,952건 / result_id 1~6952 / 29.61초(비밀번호 입력 포함). Accuracy 0.62, 지연 F1 0.26, ROC-AUC 0.60134. 결과는 실행마다 누적됩니다. 마지막 전체 실행 조회 SQL은 방금 전체 6,952건을 성공적으로 저장한 직후에 사용하고 콘솔의 result_id 범위와 비교합니다.
+
+### 발표 전 참고 (본 시연에서 재적재 불필요)
+
+TEST_DATA가 정상적으로 이미 적재되어 있습니다. 필요할 때만 준비 명령을 사용합니다.
+```bash
+.venv-model/bin/python 04_final_demo/01_prepare_test_data.py
+```
+20건 연습은 실제 INSERT 후 롤백합니다.
+```bash
+.venv-model/bin/python 04_final_demo/02_predict_and_save.py --limit 20 --rollback
+```
+
+발표 당일 SQL Developer에서 AIRPORT 연결 및 TEST_DATA를 확인하고, 코드 재학습이나 DB 초기화는 하지 않습니다. SQL 파일은 SQL Worksheet에 열거나 복사한 뒤 문장별 Ctrl+Enter로 실행합니다.

@@ -1,4 +1,4 @@
-"""팀원 개인 연습용: CSV 기반 예측만 수행. 실제 DB 시연 아님."""
+"""CSV 기반 오프라인 모델 평가 (DB 접속 및 결과 저장 없음)."""
 from pathlib import Path
 import pickle
 import pandas as pd

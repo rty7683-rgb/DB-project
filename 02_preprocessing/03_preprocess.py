@@ -1,6 +1,5 @@
-"""Oracle 추출 CSV 전처리 시연용 재작성.
-수정된 학습 CSV의 계산 방식 재현; 학습 원본 CSV는 덮어쓰지 않는다.
-"""
+"""항공편 지연 예측 데이터 전처리 및 파생변수 생성.
+학습 원본 CSV는 변경하지 않는다."""
 from pathlib import Path
 import numpy as np
 import pandas as pd

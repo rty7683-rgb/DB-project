@@ -1,6 +1,5 @@
-"""3단계 사전 준비: 실제 학습 CSV의 Test Data를 Oracle에 보존.
-기존 6개 테이블은 변경하지 않는다. 동일 데이터 재실행은 건너뛴다.
-"""
+"""학습 데이터의 시간순 분할 및 테스트 데이터 Oracle 적재.
+기존 테이블과 데이터를 유지하며 동일한 데이터는 중복 적재하지 않는다."""
 from pathlib import Path
 import hashlib
 import sys

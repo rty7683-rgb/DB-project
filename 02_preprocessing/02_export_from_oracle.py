@@ -1,4 +1,4 @@
-"""DB JOIN → DataFrame → CSV 시연용 (재작성)."""
+"""운항·기상 데이터 JOIN, DataFrame 생성 및 CSV 추출."""
 from pathlib import Path
 import pandas as pd
 from db_config import connect

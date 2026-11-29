@@ -1,4 +1,4 @@
-"""시연용 공통 접속 설정. 비밀번호를 Git에 저장하지 않는다."""
+"""Oracle DB 공통 접속 설정. 비밀번호는 환경변수 또는 입력으로 받는다."""
 import os
 from getpass import getpass
 import oracledb

@@ -1,7 +1,6 @@
-"""3단계 실제 시연: 저장 모델 로딩 → DB에서 한 건씩 조회 → 예측 → DB 저장.
-학습/CSV 읽기 없이 TEST_DATA에 보존된 학습 당시 피처를 사용한다.
-기존 결과는 삭제하지 않는다. --rollback은 INSERT 후 커밋 없이 되돌리는 리허설용.
-"""
+"""저장 모델 로딩, 항공편 개별 지연 예측 및 Oracle 결과 저장.
+TEST_DATA의 학습 피처를 사용하며 기존 예측 결과는 보존한다.
+--rollback 옵션은 커밋하지 않는 검증용이다."""
 from pathlib import Path
 from datetime import timedelta
 import argparse

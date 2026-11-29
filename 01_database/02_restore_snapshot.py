@@ -1,6 +1,5 @@
-"""기존 Oracle JOIN CSV로 빈 프로젝트 스키마를 재구성하는 시연용 코드.
-원본 원천 CSV 전체 적재 코드가 아니며, 기존 데이터에 덮어쓰지 않는다.
-"""
+"""기존 Oracle 추출 CSV를 이용한 데이터 복원 및 적재.
+빈 스키마에서만 실행하며 기존 데이터를 덮어쓰지 않는다."""
 from pathlib import Path
 import sys
 import pandas as pd

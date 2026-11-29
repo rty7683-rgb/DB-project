@@ -1,4 +1,4 @@
-"""Oracle 접속/테이블 조회 시연용 (재작성)."""
+"""Oracle DB 접속 및 사용자·테이블 목록 확인."""
 from db_config import connect
 
 with connect() as con, con.cursor() as cur:

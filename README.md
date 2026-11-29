@@ -10,15 +10,15 @@
 | 모델 담당 중심, 전원 숙지: 3단계 예측·저장 | [04_final_demo](04_final_demo/) | 4분 |
 | 여유 | | 1분 |
 
-각 폴더 README를 발표 순서대로 읽는다. 1·2단계는 코드 및 저장 데이터 설명, 3단계는 저장 모델 로딩부터 결과 INSERT/COMMIT까지 실제 실행하는 것이 목표다. 3단계 실행 코드는 아직 구현·검증 전이다.
+각 폴더 README를 발표 순서대로 읽는다. 1·2단계는 코드 및 저장 데이터 설명, 3단계는 저장 모델 로딩부터 결과 INSERT/COMMIT까지 실제 실행하는 것이 목표다. 3단계 실행 코드는 추가 완료했으며 Oracle 적재 및 실제 예측 저장 테스트가 남아 있다.
 
 ## 발표 당일: 기존 Codespaces 브라우저 접속
 
 1. GitHub 로그인 → https://github.com/codespaces → 기존 upgraded trout를 브라우저로 연다. 새 Codespace 생성, Delete, Rebuild는 하지 않는다.
 2. 터미널에서 `docker ps -a`. oracle-free-lite가 멈춰 있으면 `docker start oracle-free-lite` 후 healthy 확인.
 3. `cd /workspaces/DB-project` → `source .venv/bin/activate` → `python 02_preprocessing/01_connect.py`. 비밀번호는 입력 프롬프트 또는 환경변수로만 전달한다.
-4. SQL Developer 왼쪽 AIRPORT 접속 → 테이블 6개 및 SELECT 결과 확인.
-5. 모델 시연용 Python 3.13 별도 환경 및 requirements-modeling.txt는 버전 확인/설치/로드 테스트가 필요하다. 기존 DB용 .venv는 변경하지 않는다.
+4. SQL Developer 왼쪽 AIRPORT 접속 → 기존 테이블 6개와 사전 준비한 TEST_DATA, SELECT 결과 확인.
+5. 모델 시연용 .venv-model (Python 3.13.18) 설치 및 pkl 평가 재현 완료. 발표 전 04_final_demo/README.md의 TEST_DATA 준비와 리허설을 수행한다. 발표 중 .venv-model/bin/python 04_final_demo/02_predict_and_save.py 실행 후 SQL Developer에서 결과를 확인한다.
 
 ## 자료 및 안전
 
